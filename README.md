@@ -7,7 +7,7 @@
 ## Возможности
 
 - Поиск города/места (встроенный `Geocoder`, любой язык ввода) + автостарт подмены по найденной точке.
-- Миникарта (3×3 OSM-тайла, без API-ключей и зависимостей) с маркером найденной точки.
+- Интерактивная миникарта (OSM-тайлы, без API-ключей и зависимостей): тап выбирает точку, перетаскивание двигает карту, щипок и двойной тап меняют масштаб. Выбранная точка подставляется в поля, подмена включается кнопкой **START MOCK**.
 - Ручной ввод широты/долготы.
 - Foreground service (`foregroundServiceType="location"`) с уведомлением и текущими координатами.
 - Подмена сразу трёх провайдеров: `gps`, `network` и `fused` (последнее важно: GMS FusedLocationProviderClient фильтрует мок-локации из gps/network, поэтому `fused` мокается напрямую через LocationManager).
@@ -44,7 +44,7 @@ adb install app/build/outputs/apk/debug/app-debug.apk
 app/src/main/java/com/poc/mockloc/
 ├── MainActivity.java   # UI, поиск, runtime permissions, adb-экстры
 ├── MockLocService.java # FGS: addTestProvider + setTestProviderLocation (1 Гц)
-└── MiniMapView.java    # миникарта из OSM-тайлов, маркер точки
+└── MiniMapView.java    # миникарта из OSM-тайлов, выбор точки тапом
 ```
 
 ## Дисклеймер

@@ -103,6 +103,12 @@ public class MainActivity extends Activity {
         addSpaced(root, status);
 
         miniMap = new MiniMapView(this);
+        miniMap.setTarget(48.858370, 2.294481);
+        miniMap.setOnPick((lat, lon) -> {
+            latEdit.setText(String.format(Locale.US, "%.6f", lat));
+            lonEdit.setText(String.format(Locale.US, "%.6f", lon));
+            setStatus("selected on map, press START MOCK", R.color.mute);
+        });
         LinearLayout.LayoutParams mp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, (int) (240 * density));
         mp.topMargin = getResources().getDimensionPixelSize(R.dimen.gap);
