@@ -4,7 +4,6 @@ import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
-import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Rect;
 import android.graphics.RectF;
@@ -41,13 +40,16 @@ public class MiniMapView extends View {
 
     public MiniMapView(Context c) {
         super(c);
-        pinFill.setColor(Color.rgb(226, 55, 40));
+        pinFill.setColor(c.getColor(R.color.signal));
         pinFill.setStyle(Paint.Style.FILL);
-        pinStroke.setColor(Color.WHITE);
+        pinStroke.setColor(c.getColor(R.color.on_signal));
         pinStroke.setStyle(Paint.Style.STROKE);
         pinStroke.setStrokeWidth(4f);
-        ph.setColor(Color.rgb(28, 32, 38));
+        ph.setColor(c.getColor(R.color.card));
         ph.setStyle(Paint.Style.FILL);
+        setBackgroundResource(R.drawable.bg_card);
+        setClipToOutline(true);
+        setForeground(c.getDrawable(R.drawable.map_frame));
     }
 
     /** lat/lon in decimal degrees; fetches tiles on a worker thread. */
@@ -141,7 +143,7 @@ public class MiniMapView extends View {
 
         if (map == null) {
             Paint tp = new Paint(Paint.ANTI_ALIAS_FLAG);
-            tp.setColor(Color.GRAY);
+            tp.setColor(getContext().getColor(R.color.mute));
             tp.setTextSize(36f);
             String msg = loading ? "loading map..." : (error != null ? error : "no target");
             canvas.drawText(msg, 24f, h / 2f, tp);

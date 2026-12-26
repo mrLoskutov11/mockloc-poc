@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <style name="AppTheme" parent="BaseTheme">
+        <item name="android:windowBackground">@color/paper</item>
+        <item name="android:colorAccent">@color/signal</item>
+        <item name="android:textColorPrimary">@color/ink</item>
+        <item name="android:textColorSecondary">@color/mute</item>
+        <item name="android:textColorHint">@color/mute</item>
+        <item name="android:statusBarColor">@color/paper</item>
+        <item name="android:navigationBarColor">@color/paper</item>
+        <item name="android:windowLightStatusBar">@bool/light_bars</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">@bool/light_bars</item>
+    </style>
+
+    <!-- h1: 1.9rem, bold, line-height 1.13, letter-spacing -.03em -->
+    <style name="Title">
+        <item name="android:fontFamily">@font/oswald_bold</item>
+        <item name="android:textSize">30.4sp</item>
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:letterSpacing">-0.03</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <!-- body: 1rem/1.42 system sans -->
+    <style name="Status">
+        <item name="android:textSize">16sp</item>
+        <item name="android:textColor">@color/mute</item>
+        <item name="android:lineSpacingMultiplier">1.2</item>
+    </style>
+
+    <!-- .search -->
+    <style name="Field" parent="@android:style/Widget.Material.EditText">
+        <item name="android:background">@drawable/bg_field</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:padding">12dp</item>
+        <item name="android:minHeight">48dp</item>
+    </style>
+
+    <!-- .btn.primary -->
+    <style name="Button" parent="@android:style/Widget.Material.Button">
+        <item name="android:background">@drawable/bg_button</item>
+        <item name="android:fontFamily">@font/oswald_semibold</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textColor">@color/on_signal</item>
+        <item name="android:padding">12dp</item>
+        <item name="android:minHeight">50dp</item>
+        <item name="android:stateListAnimator">@null</item>
+    </style>
+
+    <!-- outlined while idle, filled critical while activated (mock running) -->
+    <style name="Button.Stop">
+        <item name="android:background">@drawable/bg_button_stop</item>
+        <item name="android:textColor">@color/button_stop_text</item>
+    </style>
+</resources>

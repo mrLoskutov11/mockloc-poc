@@ -1,6 +1,6 @@
 # MockLoc POC
 
-Лёгкое (без зависимостей, ~24 КБ APK) Android-приложение для подмены GPS-координат устройства через механизм **mock location providers**. Написано на чистом Java без AndroidX/Compose.
+Лёгкое (без зависимостей, < 100 КБ APK) Android-приложение для подмены GPS-координат устройства через механизм **mock location providers**. Написано на чистом Java без AndroidX/Compose.
 
 Назначение: тестирование поведения приложений при смене геолокации, отладка гео-функций, демонстрация механики `LocationManager.addTestProvider` / `setTestProviderLocation`.
 

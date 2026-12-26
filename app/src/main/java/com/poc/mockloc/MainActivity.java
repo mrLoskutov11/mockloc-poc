@@ -10,9 +10,11 @@ import android.os.Build;
 import android.os.Bundle;
 import android.text.InputType;
 import android.util.Log;
+import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -28,76 +30,114 @@ public class MainActivity extends Activity {
     private EditText cityEdit;
     private EditText latEdit;
     private EditText lonEdit;
+    private Button stop;
     private TextView status;
     private MiniMapView miniMap;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        setTheme(R.style.AppTheme);
         super.onCreate(savedInstanceState);
 
         float density = getResources().getDisplayMetrics().density;
-        int pad = (int) (16 * density);
+        int pad = getResources().getDimensionPixelSize(R.dimen.pad);
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(pad, pad, pad, pad);
 
-        cityEdit = new EditText(this);
+        TextView title = new TextView(this, null, 0, R.style.Title);
+        title.setText("MockLoc POC");
+        root.addView(title);
+
+        LinearLayout searchCard = card();
+        addSpaced(root, searchCard);
+
+        cityEdit = new EditText(this, null, 0, R.style.Field);
         cityEdit.setHint("city or place");
         cityEdit.setText("Paris");
-        root.addView(cityEdit);
+        searchCard.addView(cityEdit);
 
-        Button go = new Button(this);
+        Button go = new Button(this, null, 0, R.style.Button);
         go.setText("SEARCH & START");
         go.setOnClickListener(v -> startBySearch());
-        root.addView(go);
+        addSpaced(searchCard, go);
 
-        latEdit = new EditText(this);
+        LinearLayout coordsCard = card();
+        addSpaced(root, coordsCard);
+
+        latEdit = new EditText(this, null, 0, R.style.Field);
         latEdit.setHint("latitude");
         latEdit.setInputType(InputType.TYPE_CLASS_NUMBER
                 | InputType.TYPE_NUMBER_FLAG_DECIMAL
                 | InputType.TYPE_NUMBER_FLAG_SIGNED);
         latEdit.setText("48.858370");
-        root.addView(latEdit);
+        coordsCard.addView(latEdit);
 
-        lonEdit = new EditText(this);
+        lonEdit = new EditText(this, null, 0, R.style.Field);
         lonEdit.setHint("longitude");
         lonEdit.setInputType(InputType.TYPE_CLASS_NUMBER
                 | InputType.TYPE_NUMBER_FLAG_DECIMAL
                 | InputType.TYPE_NUMBER_FLAG_SIGNED);
         lonEdit.setText("2.294481");
-        root.addView(lonEdit);
+        addSpaced(coordsCard, lonEdit);
 
-        Button start = new Button(this);
+        Button start = new Button(this, null, 0, R.style.Button);
         start.setText("START MOCK");
         start.setOnClickListener(v -> startFromFields());
-        root.addView(start);
+        addSpaced(coordsCard, start);
 
-        Button stop = new Button(this);
+        stop = new Button(this, null, 0, R.style.Button_Stop);
         stop.setText("STOP MOCK");
         stop.setOnClickListener(v -> {
             Intent i = new Intent(this, MockLocService.class);
             i.setAction(MockLocService.ACTION_STOP);
             startService(i);
-            status.setText("stopped");
+            setStatus("stopped", R.color.mute);
+            stop.setActivated(false);
         });
-        root.addView(stop);
+        addSpaced(coordsCard, stop);
 
-        status = new TextView(this);
+        status = new TextView(this, null, 0, R.style.Status);
         status.setText("idle");
-        root.addView(status);
+        addSpaced(root, status);
 
         miniMap = new MiniMapView(this);
         LinearLayout.LayoutParams mp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, (int) (240 * density));
+        mp.topMargin = getResources().getDimensionPixelSize(R.dimen.gap);
         root.addView(miniMap, mp);
 
-        setContentView(root);
+        ScrollView scroll = new ScrollView(this);
+        scroll.setFitsSystemWindows(true);
+        scroll.addView(root);
+        setContentView(scroll);
 
         // adb-driven mode:
         //   am start ... --es city Paris --ez auto true
         //   am start ... --es lat 48.85 --es lon 2.29 --ez auto true
         handleIntent(getIntent());
+    }
+
+    private LinearLayout card() {
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setBackgroundResource(R.drawable.bg_card);
+        int pad = getResources().getDimensionPixelSize(R.dimen.pad);
+        card.setPadding(pad, pad, pad, pad);
+        return card;
+    }
+
+    private void addSpaced(LinearLayout parent, View child) {
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = getResources().getDimensionPixelSize(R.dimen.gap);
+        parent.addView(child, lp);
+    }
+
+    private void setStatus(String text, int color) {
+        status.setText(text);
+        status.setTextColor(getColor(color));
     }
 
     @Override
@@ -126,10 +166,10 @@ public class MainActivity extends Activity {
             return;
         }
         if (!Geocoder.isPresent()) {
-            status.setText("geocoder unavailable on this device");
+            setStatus("geocoder unavailable on this device", R.color.critical);
             return;
         }
-        status.setText("searching: " + query + "...");
+        setStatus("searching: " + query + "...", R.color.warning);
         new Thread(() -> {
             String found = null;
             double lat = 0;
@@ -157,11 +197,11 @@ public class MainActivity extends Activity {
             final double flon = lon;
             runOnUiThread(() -> {
                 if (f == null) {
-                    status.setText("not found: " + query);
+                    setStatus("not found: " + query, R.color.critical);
                 } else {
                     latEdit.setText(String.format(Locale.US, "%.6f", flat));
                     lonEdit.setText(String.format(Locale.US, "%.6f", flon));
-                    status.setText("resolved: " + f);
+                    setStatus("resolved: " + f, R.color.good);
                     startMock(flat, flon);
                 }
             });
@@ -198,8 +238,9 @@ public class MainActivity extends Activity {
         i.putExtra(MockLocService.EXTRA_LAT, lat);
         i.putExtra(MockLocService.EXTRA_LON, lon);
         startForegroundService(i);
-        status.setText(String.format(Locale.US,
-                "mock requested: %.5f, %.5f", lat, lon));
+        setStatus(String.format(Locale.US,
+                "mock requested: %.5f, %.5f", lat, lon), R.color.good);
+        stop.setActivated(true);
         miniMap.setTarget(lat, lon);
     }
 
@@ -210,7 +251,7 @@ public class MainActivity extends Activity {
                 && results[0] == PackageManager.PERMISSION_GRANTED) {
             startFromFields();
         } else if (req == REQ_LOCATION) {
-            status.setText("location permission denied");
+            setStatus("location permission denied", R.color.critical);
         }
     }
 }
